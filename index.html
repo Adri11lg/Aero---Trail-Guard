@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aero-Trail Guard — Operations Console</title>
+<style>
+:root {
+  --sidebar: #0d1b35;
+  --sidebar-text: rgba(255,255,255,0.65);
+  --primary: #00c8d8;
+  --primary-dk: #00a0b0;
+  --bg: #ceeaed;
+  --card: #ffffff;
+  --border: #e0e8ec;
+  --text: #1a2332;
+  --muted: #6b7c8f;
+  --selected-bg: #e0f8fa;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family:'Segoe UI',-apple-system,sans-serif;
+  background:var(--bg);
+  display:flex;
+  height:100vh;
+  overflow:hidden;
+  color:var(--text);
+  font-size:13px;
+}
+
+/* ── SIDEBAR ─────────────────────────────────────────── */
+.sidebar {
+  width:198px;
+  min-width:198px;
+  background:var(--sidebar);
+  display:flex;
+  flex-direction:column;
+}
+
+.logo-area {
+  padding:18px 14px 14px;
+  border-bottom:1px solid rgba(255,255,255,0.07);
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.logo-icon {
+  width:38px;
+  height:38px;
+  background:rgba(0,200,216,0.18);
+  border-radius:9px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+
+.logo-text-name {
+  font-size:13px;
+  font-weight:700;
+  color:#fff;
+  letter-spacing:-0.2px;
+  line-height:1.2;
+}
+
+.logo-text-sub {
+  font-size:9px;
+  color:rgba(255,255,255,0.35);
+  letter-spacing:0.6px;
+  text-transform:uppercase;
+}
+
+.nav {
+  flex:1;
+  padding:10px 0;
+}
+
+.nav-item {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:10px 14px;
+  color:var(--sidebar-text);
+  cursor:pointer;
+  font-size:12.5px;
+  font-weight:500;
+  border-left:3px solid transparent;
+  transition:background .12s, color .12s;
+  user-select:none;
+}
+
+.nav-item:hover { background:rgba(255,255,255,0.06); color:#fff; }
+.nav-item.active { background:rgba(0,200,216,0.13); color:#fff; border-left-color:var(--primary); }
+.nav-item svg { opacity:.65; flex-shrink:0; }
+.nav-item.active svg { opacity:1; }
+
+.sidebar-ver {
+  padding:10px 14px;
+  font-size:10px;
+  color:rgba(255,255,255,0.25);
+  border-top:1px solid rgba(255,255,255,0.07);
+}
+
+/* ── MAIN ─────────────────────────────────────────────── */
+.main {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  min-width:0;
+}
+
+/* ── HEADER ───────────────────────────────────────────── */
+.header {
+  height:52px;
+  background:#fff;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  padding:0 18px;
+  gap:14px;
+  flex-shrink:0;
+}
+
+.header-title {
+  font-size:14px;
+  font-weight:700;
+  color:var(--text);
+}
+
+.header-label {
+  font-size:11px;
+  color:var(--muted);
+  margin-left:auto;
+}
+
+.search-bar {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  background:#f4f6f8;
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:5px 13px;
+  font-size:12px;
+  color:var(--muted);
+  cursor:pointer;
+  min-width:155px;
+  transition:border-color .15s;
+}
+.search-bar:hover { border-color:#c0cdd5; }
+
+.bell-btn {
+  width:32px; height:32px;
+  border-radius:50%;
+  background:#f4f6f8;
+  border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer;
+  position:relative;
+  transition:background .12s;
+}
+.bell-btn:hover { background:#e8edf0; }
+
+.bell-badge {
+  position:absolute;
+  top:-2px; right:-2px;
+  width:14px; height:14px;
+  background:#ff4757;
+  border-radius:50%;
+  font-size:8px; color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:700;
+}
+
+.avatar {
+  width:32px; height:32px;
+  border-radius:50%;
+  background:var(--sidebar);
+  color:#fff;
+  font-size:11px; font-weight:700;
+  display:flex; align-items:center; justify-content:center;
+}
+
+.airline-name { font-size:12px; font-weight:600; }
+
+/* ── CONTENT / VIEWS ──────────────────────────────────── */
+.content {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  padding:10px;
+  gap:9px;
+  min-height:0;
+}
+
+.view { display:none; flex:1; flex-direction:column; min-height:0; }
+.view.active { display:flex; }
+
+/* ── PANEL ────────────────────────────────────────────── */
+.panel {
+  background:#fff;
+  border-radius:11px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  box-shadow:0 1px 3px rgba(0,0,0,0.06);
+}
+
+.panel-hdr {
+  padding:12px 15px 9px;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+
+.panel-title {
+  font-size:12.5px;
+  font-weight:700;
+  color:var(--text);
+  margin-bottom:7px;
+}
+
+/* ── BADGES ───────────────────────────────────────────── */
+.badge {
+  display:inline-block;
+  font-size:9px; font-weight:700;
+  padding:2px 8px;
+  border-radius:10px;
+  letter-spacing:.3px;
+  text-transform:uppercase;
+}
+
+.b-alto  { background:#00c8d8; color:#0d1b35; }
+.b-medio { background:#2bb8a4; color:#fff; }
+.b-bajo  { background:#1e3a5f; color:#fff; }
+.b-bighit{ background:#e0f8fb; color:#008898; border:1px solid #00b8c8; }
+.b-issr  { background:#fff8e0; color:#9a7200; border:1px solid #e0c040; }
+.b-low   { background:#f0f4f5; color:var(--muted); }
+
+/* ── FLIGHTS LIST ─────────────────────────────────────── */
+.flights-panel { width:232px; min-width:232px; }
+
+.filter-tabs { display:flex; gap:5px; }
+
+.tab {
+  padding:3px 11px;
+  border-radius:12px;
+  font-size:11px; font-weight:600;
+  cursor:pointer;
+  transition:all .12s;
+  border:none;
+  outline:none;
+}
+.tab-all.on     { background:var(--sidebar); color:#fff; }
+.tab-all.off    { background:#f0f4f5; color:var(--muted); }
+.tab-big.on     { background:var(--primary); color:#fff; }
+.tab-big.off    { background:#f0f4f5; color:var(--muted); }
+
+.flights-list { flex:1; overflow-y:auto; padding:5px 0; }
+
+.flight-item {
+  padding:9px 15px;
+  cursor:pointer;
+  border-left:3px solid transparent;
+  transition:background .1s;
+}
+.flight-item:hover { background:#f5f9fa; }
+.flight-item.sel { background:var(--selected-bg); border-left-color:var(--primary); }
+
+.fi-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:3px; }
+.fi-num { font-size:13px; font-weight:700; }
+.fi-fl  { font-size:11px; color:var(--muted); font-weight:500; }
+.fi-bot { display:flex; justify-content:space-between; align-items:center; }
+.fi-rt  { font-size:11px; color:var(--muted); }
+
+/* ── MAP PANEL ────────────────────────────────────────── */
+.map-panel { flex:1; min-width:0; }
+
+.map-wrap {
+  flex:1;
+  position:relative;
+  overflow:hidden;
+  min-height:0;
+}
+
+#mapCanvas { position:absolute; inset:0; width:100%; height:100%; display:block; background:transparent; }
+
+.map-legend {
+  position:absolute;
+  bottom:10px; left:10px;
+  background:rgba(0,0,0,0.58);
+  backdrop-filter:blur(4px);
+  border-radius:6px;
+  padding:5px 10px;
+  display:flex;
+  gap:13px;
+}
+
+.leg-item { display:flex; align-items:center; gap:5px; font-size:10px; color:#fff; }
+.leg-line { width:22px; height:2px; border-radius:2px; }
+.leg-solid { background:#00e0e8; }
+.leg-dash  { border-top:2px dashed rgba(255,255,255,0.6); background:transparent; }
+
+/* ── DETAIL PANEL ─────────────────────────────────────── */
+.detail-panel { width:262px; min-width:262px; }
+
+.det-hdr { padding:12px 15px 9px; border-bottom:1px solid var(--border); flex-shrink:0; }
+.det-id  { font-size:22px; font-weight:800; letter-spacing:-.5px; }
+.det-rt  { font-size:11px; color:var(--muted); margin:2px 0 8px; }
+.det-badges { display:flex; gap:5px; flex-wrap:wrap; }
+
+.det-body { flex:1; overflow-y:auto; padding:4px 0; }
+
+.det-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:8px 15px;
+  border-bottom:1px solid #f4f7f8;
+  font-size:12px;
+}
+.det-row:last-child { border-bottom:none; }
+.det-lbl { color:var(--muted); }
+.det-val { font-weight:700; text-align:right; }
+.dv-green   { color:#22a866; }
+.dv-warn    { color:#e07820; }
+.dv-cyan    { color:var(--primary); }
+.dv-muted   { color:var(--muted); font-weight:500; }
+
+.det-actions {
+  padding:11px 15px;
+  border-top:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  flex-shrink:0;
+}
+
+.btn-pri {
+  background:linear-gradient(135deg,#00c8d8,#009ab0);
+  color:#fff;
+  border:none;
+  border-radius:8px;
+  padding:10px;
+  font-size:12.5px;
+  font-weight:700;
+  cursor:pointer;
+  letter-spacing:.15px;
+  transition:all .15s;
+}
+.btn-pri:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,200,216,.4); }
+
+.btn-sec {
+  background:transparent;
+  color:var(--muted);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:8px;
+  font-size:12px;
+  cursor:pointer;
+  transition:all .12s;
+}
+.btn-sec:hover { background:#f5f7f8; color:var(--text); }
+
+/* ── STATS BAR ────────────────────────────────────────── */
+.stats-bar {
+  background:#fff;
+  border-radius:11px;
+  padding:11px 18px;
+  display:flex;
+  box-shadow:0 1px 3px rgba(0,0,0,0.06);
+  flex-shrink:0;
+}
+
+.stat-item {
+  flex:1;
+  padding:0 16px;
+  border-right:1px solid var(--border);
+}
+.stat-item:first-child { padding-left:0; }
+.stat-item:last-child { border-right:none; }
+
+.stat-val {
+  font-size:23px;
+  font-weight:800;
+  letter-spacing:-.5px;
+  line-height:1;
+}
+.stat-val.cyan { color:var(--primary); }
+.stat-lbl { font-size:11px; color:var(--muted); margin-top:2px; }
+
+/* ── TOAST ────────────────────────────────────────────── */
+.toast {
+  position:fixed;
+  top:64px; right:18px;
+  background:#22a866;
+  color:#fff;
+  padding:11px 18px;
+  border-radius:10px;
+  font-size:12.5px; font-weight:600;
+  box-shadow:0 4px 18px rgba(0,0,0,.18);
+  transform:translateX(130%);
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+  z-index:1000;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  max-width:320px;
+}
+.toast.show { transform:translateX(0); }
+.toast.red  { background:#e74c3c; }
+
+/* ── NOTIFICATION PANEL ───────────────────────────────── */
+.notif {
+  position:fixed;
+  top:55px; right:14px;
+  width:295px;
+  background:#fff;
+  border-radius:12px;
+  box-shadow:0 8px 32px rgba(0,0,0,.14);
+  z-index:800;
+  overflow:hidden;
+  display:none;
+}
+.notif.show { display:block; }
+.notif-hdr { padding:12px 15px; border-bottom:1px solid var(--border); font-weight:700; font-size:13px; }
+.notif-item {
+  padding:11px 15px;
+  border-bottom:1px solid #f4f7f8;
+  display:flex;
+  gap:9px;
+  cursor:pointer;
+  transition:background .1s;
+}
+.notif-item:hover { background:#f9fbfc; }
+.notif-dot { width:7px; height:7px; border-radius:50%; background:var(--primary); margin-top:4px; flex-shrink:0; }
+.notif-txt { font-size:12px; line-height:1.4; }
+.notif-time { font-size:10px; color:var(--muted); margin-top:2px; }
+
+/* ── PANELS LAYOUT ─────────────────────────────────────── */
+.panels-row {
+  flex:1;
+  display:flex;
+  gap:9px;
+  min-height:0;
+}
+
+/* ── ISSR VIEW ────────────────────────────────────────── */
+.issr-layout { flex:1; display:flex; gap:9px; min-height:0; }
+.issr-main   { flex:1; background:#fff; border-radius:11px; overflow:hidden; display:flex; flex-direction:column; }
+.issr-side   { width:215px; display:flex; flex-direction:column; gap:9px; overflow-y:auto; }
+
+#issrWrap   { flex:1; position:relative; overflow:hidden; min-height:0; background:#19456a; }
+#issrCanvas { position:absolute; inset:0; width:100%; height:100%; display:block; background:transparent; }
+
+.info-card { background:#fff; border-radius:11px; padding:13px; flex-shrink:0; }
+.info-card-t { font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:9px; }
+
+.prob-row { margin-bottom:7px; }
+.prob-top { display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px; }
+.prob-bar { height:5px; border-radius:3px; background:#f0f4f5; overflow:hidden; }
+.prob-fill { height:100%; border-radius:3px; background:linear-gradient(90deg,#22a866,#f39c12,#e74c3c); }
+
+/* ── MRV VIEW ─────────────────────────────────────────── */
+.mrv-wrap { flex:1; background:#fff; border-radius:11px; padding:18px; overflow-y:auto; }
+.mrv-hdr  { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px; }
+.mrv-cards { display:grid; grid-template-columns:repeat(4,1fr); gap:9px; margin-bottom:18px; }
+
+.mrv-card {
+  border-radius:9px;
+  padding:12px;
+  border:1px solid;
+}
+.mrv-card-t { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; }
+.mrv-card-v { font-size:25px; font-weight:800; margin-top:4px; color:var(--text); line-height:1; }
+.mrv-card-s { font-size:10px; color:var(--muted); margin-top:2px; }
+
+table.t { width:100%; border-collapse:collapse; font-size:12px; }
+table.t th {
+  background:#f5f8fa;
+  padding:9px 11px;
+  text-align:left;
+  font-weight:600;
+  color:var(--muted);
+  border-bottom:1px solid var(--border);
+  white-space:nowrap;
+}
+table.t td { padding:9px 11px; border-bottom:1px solid #f4f7f8; }
+table.t tr:hover td { background:#fafcfd; }
+
+.status-dot { display:inline-flex; align-items:center; gap:5px; }
+.sdot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+
+/* ── SETTINGS VIEW ────────────────────────────────────── */
+.settings-wrap { flex:1; background:#fff; border-radius:11px; padding:20px; overflow-y:auto; }
+.s-section { margin-bottom:22px; }
+.s-title { font-size:13px; font-weight:700; padding-bottom:8px; border-bottom:1px solid var(--border); margin-bottom:12px; }
+.s-row { display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid #f4f7f8; }
+.s-row:last-child { border-bottom:none; }
+.s-lbl { font-size:13px; }
+.s-desc { font-size:11px; color:var(--muted); margin-top:2px; }
+
+.toggle {
+  width:38px; height:21px;
+  background:var(--primary);
+  border-radius:11px;
+  position:relative;
+  cursor:pointer;
+  flex-shrink:0;
+  transition:background .2s;
+}
+.toggle::after {
+  content:'';
+  position:absolute;
+  width:17px; height:17px;
+  background:#fff;
+  border-radius:50%;
+  top:2px; right:2px;
+  transition:right .2s;
+  box-shadow:0 1px 3px rgba(0,0,0,.2);
+}
+.toggle.off { background:#d8dfe5; }
+.toggle.off::after { right:auto; left:2px; }
+
+::-webkit-scrollbar { width:4px; height:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:rgba(0,0,0,.14); border-radius:2px; }
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══════════════════════════════════════════════ -->
+<div class="sidebar">
+    <div class="logo-area" style="padding: 18px 14px; justify-content: center;">
+    <img 
+      src="Logo Aero -Trail Guard-Photoroom.jpg" 
+      alt="Aero - Trail Guard Logo" 
+      style="width: 200%; max-width: 160px; height: auto; display: block; mix-blend-mode: lighten;"
+    >
+  </div>
+
+  <nav class="nav">
+    <div class="nav-item active" id="nav-flights" onclick="showView('flights')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+      Vuelos del día
+    </div>
+    <div class="nav-item" id="nav-issr" onclick="showView('issr')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+      Mapa ISSR
+    </div>
+    <div class="nav-item" id="nav-mrv" onclick="showView('mrv')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+      Informes MRV
+    </div>
+    <div class="nav-item" id="nav-settings" onclick="showView('settings')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.22-.07.47.12.61l2.03 1.58c-.05.3-.07.63-.07.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+      Ajustes
+    </div>
+  </nav>
+
+  <div class="sidebar-ver">v0.1 · demo</div>
+</div>
+
+<!-- ══ MAIN ══════════════════════════════════════════════════ -->
+<div class="main">
+
+  <!-- HEADER -->
+  <div class="header">
+    <span class="header-title" id="headerTitle">Operations Console</span>
+    <span class="header-label">Consola del dispatcher · vista de demostración</span>
+    <div class="search-bar">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="#8fa3b0"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      Buscar vuelo...
+    </div>
+    <div class="bell-btn" onclick="toggleNotif()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="#6b7c8f"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+      <div class="bell-badge">3</div>
+    </div>
+    <div class="avatar">AE</div>
+    <span class="airline-name">Air Europa</span>
+  </div>
+
+  <!-- NOTIFICATIONS -->
+  <div class="notif" id="notifPanel">
+    <div class="notif-hdr">Notificaciones (3)</div>
+    <div class="notif-item" onclick="closeNotif()">
+      <div class="notif-dot"></div>
+      <div><div class="notif-txt">UX5077 — Zona ISSR detectada en FL360 sobre el Mediterráneo</div><div class="notif-time">Hace 8 min</div></div>
+    </div>
+    <div class="notif-item" onclick="closeNotif()">
+      <div class="notif-dot"></div>
+      <div><div class="notif-txt">IB3142 — Cambio FL360→FL320 pendiente de aprobación Eurocontrol</div><div class="notif-time">Hace 22 min</div></div>
+    </div>
+    <div class="notif-item" onclick="closeNotif()">
+      <div class="notif-dot" style="background:#f39c12"></div>
+      <div><div class="notif-txt">Informe MRV Semana 25 listo para exportar</div><div class="notif-time">Hace 1 h</div></div>
+    </div>
+  </div>
+
+  <!-- ══ VIEW: FLIGHTS ════════════════════════════════════ -->
+  <div class="content view active" id="view-flights">
+    <div class="panels-row">
+
+      <!-- LEFT: Flights list -->
+      <div class="panel flights-panel">
+        <div class="panel-hdr">
+          <div class="panel-title">Vuelos — mañana</div>
+          <div class="filter-tabs">
+            <button class="tab tab-all on"  id="tabTodos"   onclick="setFilter('todos')">Todos</button>
+            <button class="tab tab-big off" id="tabBigHits" onclick="setFilter('bighits')">Big Hits</button>
+          </div>
+        </div>
+        <div class="flights-list" id="flightsList"></div>
+      </div>
+
+      <!-- CENTER: Map -->
+      <div class="panel map-panel">
+        <div class="panel-hdr" style="padding-bottom:8px">
+          <div class="panel-title" id="mapTitle">Riesgo de contrail — IB3142 &nbsp; FL360 → FL320</div>
+        </div>
+        <div class="map-wrap" id="mapWrap">
+          <canvas id="mapCanvas"></canvas>
+          <div class="map-legend">
+            <div class="leg-item"><div class="leg-line leg-solid"></div>Actual</div>
+            <div class="leg-item"><div class="leg-line leg-dash"></div>Sugerida</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Detail -->
+      <div class="panel detail-panel">
+        <div class="det-hdr">
+          <div class="det-id" id="detId">IB3142</div>
+          <div class="det-rt" id="detRt">Madrid → Frankfurt</div>
+          <div class="det-badges" id="detBadges"></div>
+        </div>
+        <div class="det-body" id="detBody"></div>
+        <div class="det-actions" id="detActions"></div>
+      </div>
+
+    </div>
+
+    <!-- STATS BAR -->
+    <div class="stats-bar">
+      <div class="stat-item"><div class="stat-val">312</div><div class="stat-lbl">Vuelos analizados</div></div>
+      <div class="stat-item"><div class="stat-val">9</div><div class="stat-lbl">Big Hits</div></div>
+      <div class="stat-item"><div class="stat-val">7</div><div class="stat-lbl">Evitaciones</div></div>
+      <div class="stat-item"><div class="stat-val cyan">+0,03%</div><div class="stat-lbl">Combustible</div></div>
+    </div>
+  </div>
+
+  <!-- ══ VIEW: ISSR MAP ══════════════════════════════════ -->
+  <div class="content view" id="view-issr">
+    <div class="issr-layout">
+      <div class="issr-main">
+        <div class="panel-hdr" style="padding-bottom:8px">
+          <div class="panel-title">Mapa ISSR — Predicción 24 h · 23 Jun 2026</div>
+        </div>
+        <div id="issrWrap"><canvas id="issrCanvas"></canvas></div>
+      </div>
+
+      <div class="issr-side">
+        <div class="info-card">
+          <div class="info-card-t">Probabilidad ISSR por nivel</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:10px">Europa Occidental — próximas 24 h</div>
+          <div class="prob-row"><div class="prob-top"><span>FL320</span><span style="font-weight:700;color:#22a866">34%</span></div><div class="prob-bar"><div class="prob-fill" style="width:34%"></div></div></div>
+          <div class="prob-row"><div class="prob-top"><span>FL340</span><span style="font-weight:700;color:#e07820">72%</span></div><div class="prob-bar"><div class="prob-fill" style="width:72%"></div></div></div>
+          <div class="prob-row"><div class="prob-top"><span>FL360</span><span style="font-weight:700;color:#e74c3c">94%</span></div><div class="prob-bar"><div class="prob-fill" style="width:94%"></div></div></div>
+          <div class="prob-row"><div class="prob-top"><span>FL380</span><span style="font-weight:700;color:#e07820">61%</span></div><div class="prob-bar"><div class="prob-fill" style="width:61%"></div></div></div>
+          <div class="prob-row"><div class="prob-top"><span>FL400</span><span style="font-weight:700;color:#22a866">23%</span></div><div class="prob-bar"><div class="prob-fill" style="width:23%"></div></div></div>
+          <div class="prob-row"><div class="prob-top"><span>FL420</span><span style="font-weight:700;color:#22a866">8%</span></div><div class="prob-bar"><div class="prob-fill" style="width:8%"></div></div></div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-t">Fuentes de datos</div>
+          <div style="font-size:12px;line-height:1.7">
+            🌡 <strong>ERA5</strong> — Temperatura y humedad<br>
+            🌬 <strong>GFS 0.25°</strong> — Vientos en altura<br>
+            🛰 <strong>SEVIRI MSG</strong> — Nubosidad alta<br>
+            ⚙️ <strong>AI Model v2.3</strong> — Predicción ISSR
+          </div>
+          <div style="margin-top:9px;padding:7px;background:#f4f6f8;border-radius:6px;font-size:10px;color:var(--muted)">
+            Actualizado: 23 Jun 2026 · 06:00 UTC
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-t">Zonas activas</div>
+          <div style="font-size:12px">
+            <div style="padding:7px 0;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:flex-start">
+              <div style="width:9px;height:9px;border-radius:50%;background:#e74c3c;margin-top:3px;flex-shrink:0"></div>
+              <div><strong>Pirineos – Languedoc</strong><br><span style="color:var(--muted);font-size:10px">FL340–FL380 · Prob. alta (&gt;85%)</span></div>
+            </div>
+            <div style="padding:7px 0;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:flex-start">
+              <div style="width:9px;height:9px;border-radius:50%;background:#f39c12;margin-top:3px;flex-shrink:0"></div>
+              <div><strong>Macizo Central FR</strong><br><span style="color:var(--muted);font-size:10px">FL360 · Prob. media (60–75%)</span></div>
+            </div>
+            <div style="padding:7px 0;display:flex;gap:8px;align-items:flex-start">
+              <div style="width:9px;height:9px;border-radius:50%;background:#f39c12;margin-top:3px;flex-shrink:0"></div>
+              <div><strong>Valle del Rin</strong><br><span style="color:var(--muted);font-size:10px">FL340–FL360 · Prob. media (55–70%)</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ VIEW: MRV ════════════════════════════════════════ -->
+  <div class="content view" id="view-mrv">
+    <div class="mrv-wrap">
+      <div class="mrv-hdr">
+        <div>
+          <div style="font-size:15px;font-weight:700">Informes MRV — Monitorización, Reporte y Verificación</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">Air Europa · Período: Junio 2026</div>
+        </div>
+        <div style="display:flex;gap:7px">
+          <button class="btn-sec" style="padding:7px 13px;font-size:11px" onclick="toast('Exportando CSV...','green')">Exportar CSV</button>
+          <button class="btn-pri" style="padding:7px 13px;font-size:11px" onclick="toast('Generando informe PDF verificable...','green')">Exportar PDF</button>
+        </div>
+      </div>
+
+      <div class="mrv-cards">
+        <div class="mrv-card" style="background:#f0fcfa;border-color:#b2ece4">
+          <div class="mrv-card-t" style="color:#2bb8a0">Evitaciones confirmadas</div>
+          <div class="mrv-card-v">47</div>
+          <div class="mrv-card-s">de 61 solicitadas</div>
+        </div>
+        <div class="mrv-card" style="background:#f0f8fc;border-color:#b2d8ec">
+          <div class="mrv-card-t" style="color:#2b88b8">RF evitado estimado</div>
+          <div class="mrv-card-v">0,42</div>
+          <div class="mrv-card-s">W·h/m² acumulado</div>
+        </div>
+        <div class="mrv-card" style="background:#fdf8f0;border-color:#ecd8b2">
+          <div class="mrv-card-t" style="color:#b88a2b">Sobrecoste combustible</div>
+          <div class="mrv-card-v">+0,03%</div>
+          <div class="mrv-card-s">vs. plan original</div>
+        </div>
+        <div class="mrv-card" style="background:#f8f0fc;border-color:#d8b2ec">
+          <div class="mrv-card-t" style="color:#8a2bb8">Estelas evitadas</div>
+          <div class="mrv-card-v">~312 h</div>
+          <div class="mrv-card-s">horas·km estimadas</div>
+        </div>
+      </div>
+
+      <table class="t" id="mrvTable"></table>
+    </div>
+  </div>
+
+  <!-- ══ VIEW: SETTINGS ══════════════════════════════════ -->
+  <div class="content view" id="view-settings">
+    <div class="settings-wrap">
+      <div style="font-size:15px;font-weight:700;margin-bottom:18px">Ajustes del sistema</div>
+
+      <div class="s-section">
+        <div class="s-title">Predicción ISSR</div>
+        <div class="s-row">
+          <div><div class="s-lbl">Modelo de predicción activo</div><div class="s-desc">AI Model v2.3 — ERA5 + GFS ensemble</div></div>
+          <div class="toggle" onclick="this.classList.toggle('off')"></div>
+        </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Umbral Big Hit (RF)</div><div class="s-desc">Mínimo impacto radiativo para activar alerta</div></div>
+          <select style="font-size:12px;padding:4px 9px;border:1px solid var(--border);border-radius:6px;color:var(--text)">
+            <option>Alto (&gt; 2 mW/m²)</option>
+            <option selected>Medio (&gt; 1 mW/m²)</option>
+            <option>Bajo (&gt; 0.5 mW/m²)</option>
+          </select>
+        </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Actualización automática del mapa</div><div class="s-desc">Refrescar predicción ISSR cada 30 minutos</div></div>
+          <div class="toggle" onclick="this.classList.toggle('off')"></div>
+        </div>
+      </div>
+
+      <div class="s-section">
+        <div class="s-title">Notificaciones</div>
+        <div class="s-row">
+          <div><div class="s-lbl">Alertas Big Hit</div><div class="s-desc">Notificar cuando se detecte un vuelo de alto impacto</div></div>
+          <div class="toggle" onclick="this.classList.toggle('off')"></div>
+        </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Cambios aprobados por Eurocontrol</div><div class="s-desc">Notificar resolución de cambios enviados</div></div>
+          <div class="toggle" onclick="this.classList.toggle('off')"></div>
+        </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Informes MRV disponibles</div><div class="s-desc">Notificar cuando un informe MRV esté listo</div></div>
+          <div class="toggle off" onclick="this.classList.toggle('off')"></div>
+        </div>
+      </div>
+
+      <div class="s-section">
+        <div class="s-title">Integración con regulador</div>
+        <div class="s-row">
+          <div><div class="s-lbl">Envío automático a Eurocontrol</div><div class="s-desc">Transmitir propuestas via SWIM</div></div>
+          <div class="toggle off" onclick="this.classList.toggle('off')"></div>
+        </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Endpoint SWIM</div><div class="s-desc">swim.eurocontrol.eu/api/v2/flight-level</div></div>
+          <div style="font-size:11px;padding:4px 9px;background:#f0fcf4;border:1px solid #b2ecc4;border-radius:5px;color:#22a866;font-weight:700">✓ Conectado</div>
+        </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Modo sandbox</div><div class="s-desc">Simular envíos sin transmitir a Eurocontrol</div></div>
+          <div class="toggle" onclick="this.classList.toggle('off')"></div>
+        </div>
+      </div>
+
+      <div class="s-section">
+        <div class="s-title">Aerolínea</div>
+        <div class="s-row">
+          <div><div class="s-lbl">Aerolínea configurada</div><div class="s-desc">Identificador ICAO activo</div></div>
+          <span style="font-weight:700;font-size:13px">AEA — Air Europa</span>
+        </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Plan de vuelo base</div><div class="s-desc">Fuente OFP para comparación de alternativas</div></div>
+          <span style="font-size:12px;color:var(--muted)">LIDO Flight (integrado)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+  <span id="toastMsg">Cambio enviado a Eurocontrol</span>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════════════════
+const FLIGHTS = [
+  {
+    id:'IB3142', origin:'MAD', dest:'FRA', oName:'Madrid', dName:'Frankfurt',
+    fl:360, sugFL:320, risk:'ALTO', bigHit:true, issrHigh:true,
+    rfLabel:'Muy alto', fuelCost:'+0,08%', avoided:true, mrvStatus:'Listo para verificar',
+    oLon:-3.7, oLat:40.4, dLon:8.7, dLat:50.1,
+    zones:[{lon:1.2,lat:44.2,r:56,i:0.9},{lon:5.0,lat:47.3,r:38,i:0.68}]
+  },
+  {
+    id:'UX1014', origin:'MAD', dest:'CDG', oName:'Madrid', dName:'París',
+    fl:380, sugFL:400, risk:'MEDIO', bigHit:false, issrHigh:false,
+    rfLabel:'Medio', fuelCost:'+0,04%', avoided:true, mrvStatus:'Pendiente',
+    oLon:-3.7, oLat:40.4, dLon:2.35, dLat:48.85,
+    zones:[{lon:-0.5,lat:43.5,r:40,i:0.58}]
+  },
+  {
+    id:'IB6233', origin:'MAD', dest:'LHR', oName:'Madrid', dName:'Londres',
+    fl:370, sugFL:370, risk:'BAJO', bigHit:false, issrHigh:false,
+    rfLabel:'Bajo', fuelCost:'+0,00%', avoided:false, mrvStatus:'No aplica',
+    oLon:-3.7, oLat:40.4, dLon:-0.12, dLat:51.5, zones:[]
+  },
+  {
+    id:'UX5077', origin:'BCN', dest:'FRA', oName:'Barcelona', dName:'Frankfurt',
+    fl:360, sugFL:340, risk:'ALTO', bigHit:true, issrHigh:true,
+    rfLabel:'Alto', fuelCost:'+0,06%', avoided:true, mrvStatus:'Listo para verificar',
+    oLon:2.07, oLat:41.3, dLon:8.7, dLat:50.1,
+    zones:[{lon:5.6,lat:47.0,r:46,i:0.76}]
+  },
+  {
+    id:'IB0921', origin:'MAD', dest:'MUC', oName:'Madrid', dName:'Múnich',
+    fl:400, sugFL:400, risk:'BAJO', bigHit:false, issrHigh:false,
+    rfLabel:'Bajo', fuelCost:'+0,00%', avoided:false, mrvStatus:'No aplica',
+    oLon:-3.7, oLat:40.4, dLon:11.6, dLat:48.1, zones:[]
+  }
+];
+
+const MRV_ROWS = [
+  {f:'IB3142',d:'23/06/26',r:'MAD→FRA',ch:'FL360→FL320',s:'Aprobado',rf:'0.081',fuel:'+0,08%',v:true},
+  {f:'UX5077',d:'23/06/26',r:'BCN→FRA',ch:'FL360→FL340',s:'Aprobado',rf:'0.063',fuel:'+0,06%',v:true},
+  {f:'UX1014',d:'22/06/26',r:'MAD→CDG',ch:'FL380→FL400',s:'Pendiente',rf:'0.044',fuel:'+0,04%',v:false},
+  {f:'IB2211',d:'22/06/26',r:'MAD→AMS',ch:'FL360→FL320',s:'Aprobado',rf:'0.072',fuel:'+0,07%',v:true},
+  {f:'UX8034',d:'21/06/26',r:'BCN→LHR',ch:'FL380→FL360',s:'Rechazado',rf:'—',fuel:'—',v:false},
+  {f:'IB0543',d:'21/06/26',r:'MAD→CDG',ch:'FL360→FL340',s:'Aprobado',rf:'0.059',fuel:'+0,05%',v:true},
+  {f:'UX2201',d:'20/06/26',r:'MAD→FRA',ch:'FL380→FL360',s:'Aprobado',rf:'0.067',fuel:'+0,06%',v:true},
+  {f:'IB7742',d:'19/06/26',r:'MAD→DUS',ch:'FL360→FL320',s:'Aprobado',rf:'0.077',fuel:'+0,08%',v:true},
+];
+
+// ══════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════
+let selFlight = FLIGHTS[0];
+let filterMode = 'todos';
+let currentView = 'flights';
+let mapCtx, mapCanvas;
+let issrCtx, issrCanvas;
+let animFrame;
+
+// ══════════════════════════════════════════════════════════
+//  BOOT
+// ══════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  renderList();
+  renderDetail(selFlight);
+  renderMRV();
+  setTimeout(initMap, 80);
+});
+
+// ══════════════════════════════════════════════════════════
+//  GEO → PIXEL  (lon range -12..22, lat range 32..62)
+// ══════════════════════════════════════════════════════════
+function geo(lon, lat, w, h) {
+  const x = (lon + 12) / 34 * w;
+  const y = (62 - lat) / 30 * h;
+  return [x, y];
+}
+
+// ══════════════════════════════════════════════════════════
+//  EUROPE TERRAIN
+// ══════════════════════════════════════════════════════════
+const SHAPES = {
+  iberia:[[-9.3,43.8],[-8.5,44.0],[-7.0,43.7],[-4.5,43.7],[-1.5,43.3],[0.3,42.8],[3.3,42.4],[3.2,41.3],[1.5,40.0],[0.5,38.5],[-0.2,37.5],[-1.5,36.6],[-5.5,36.0],[-7.5,37.0],[-8.9,38.5],[-9.5,39.5],[-9.2,41.0],[-8.8,42.0],[-9.3,43.8]],
+  france:[[-1.8,43.3],[0.3,42.8],[3.3,42.4],[4.6,43.4],[7.5,43.7],[7.7,44.2],[6.8,45.2],[7.1,46.0],[6.3,46.4],[5.9,46.2],[4.8,47.5],[2.8,49.5],[1.5,50.0],[0.1,51.0],[-1.5,49.5],[-4.8,48.5],[-4.5,47.5],[-2.2,47.3],[-1.8,46.5],[-2.0,45.0],[-1.0,44.5],[-1.8,43.3]],
+  uk:[[-5.5,50.0],[-3.0,50.0],[-0.5,50.7],[1.5,51.3],[1.8,52.0],[1.6,53.0],[0.0,53.5],[-1.0,54.5],[-2.0,55.0],[-3.0,57.5],[-5.5,58.5],[-6.0,58.0],[-5.0,57.0],[-4.0,55.5],[-5.0,54.5],[-3.5,54.0],[-3.0,53.0],[-4.5,52.0],[-5.0,51.0],[-5.5,50.0]],
+  ireland:[[-10.0,51.5],[-8.0,51.5],[-6.0,52.0],[-6.0,54.5],[-7.5,55.5],[-9.5,54.0],[-10.5,53.0],[-10.0,51.5]],
+  germany:[[6.0,51.0],[7.0,51.5],[8.0,51.0],[9.0,50.5],[10.5,51.0],[12.0,50.0],[13.5,50.5],[14.8,51.0],[15.0,50.5],[14.5,49.5],[13.0,48.5],[12.5,47.5],[10.5,47.8],[8.5,47.5],[7.5,47.5],[7.5,48.5],[8.0,49.0],[7.5,49.5],[6.5,49.5],[6.0,50.0],[6.0,51.0]],
+  benelux:[[2.5,51.3],[4.5,51.5],[6.0,51.0],[6.0,50.0],[6.5,49.5],[5.0,49.3],[3.0,50.3],[2.5,51.3]],
+  italy:[[7.5,43.7],[8.5,44.2],[9.0,44.5],[9.5,44.0],[10.5,44.2],[12.0,44.0],[12.5,44.0],[14.0,40.5],[15.5,38.0],[15.8,38.2],[16.0,40.0],[15.0,41.5],[13.5,43.5],[14.5,44.0],[13.5,45.5],[13.0,46.0],[12.0,46.5],[10.5,47.8],[10.0,47.4],[8.5,47.5],[7.5,47.5],[7.5,43.7]],
+  scand:[[-0.5,51.0],[1.5,51.3],[2.5,51.3],[3.0,53.5],[5.0,54.5],[8.0,55.0],[10.5,55.5],[12.5,56.0],[12.0,57.5],[11.0,59.0],[10.5,60.0],[6.5,61.0],[5.0,60.5],[4.5,58.0],[3.0,57.5],[-0.5,57.5],[-1.0,54.5],[0.0,53.5],[1.6,53.0],[1.8,52.0],[1.5,51.3],[0.0,51.0],[-0.5,51.0]],
+  swiss:[[5.9,46.2],[7.1,46.0],[8.5,47.5],[7.5,47.5],[6.3,46.4],[5.9,46.2]],
+  austria:[[8.5,47.5],[10.5,47.8],[12.5,47.5],[13.0,47.8],[16.5,48.5],[17.0,48.1],[15.0,47.0],[12.5,47.5],[10.5,47.8],[8.5,47.5]],
+};
+
+const AFRICA_COAST = [[20,37.5],[16,37.0],[12,37.5],[8.0,37.5],[5.0,37.0],[3.0,36.8],[0.0,35.0],[-2.5,35.1],[-6.0,35.9],[-12,36.0]];
+
+function drawTerrain(ctx, w, h) {
+  // Ocean
+  const og = ctx.createLinearGradient(0, 0, w, h);
+  og.addColorStop(0, '#19456a');
+  og.addColorStop(1, '#1d5878');
+  ctx.fillStyle = og;
+  ctx.fillRect(0, 0, w, h);
+
+  // Land
+  const landFill = '#3d6b52';
+  const landStroke = '#4d7b62';
+
+  Object.values(SHAPES).forEach(pts => {
+    ctx.beginPath();
+    ctx.moveTo(...geo(pts[0][0], pts[0][1], w, h));
+    pts.slice(1).forEach(p => ctx.lineTo(...geo(p[0], p[1], w, h)));
+    ctx.closePath();
+    ctx.fillStyle = landFill;
+    ctx.strokeStyle = landStroke;
+    ctx.lineWidth = 0.5;
+    ctx.fill();
+    ctx.stroke();
+  });
+
+  // North Africa
+  ctx.beginPath();
+  const [ax0, ay0] = geo(-12, 36.0, w, h);
+  const [ax1, ay1] = geo(22, 37.5, w, h);
+  ctx.moveTo(0, h);
+  ctx.lineTo(w, h);
+  ctx.lineTo(w, ay1);
+  AFRICA_COAST.forEach(p => ctx.lineTo(...geo(p[0], p[1], w, h)));
+  ctx.lineTo(0, ay0);
+  ctx.closePath();
+  ctx.fillStyle = '#c5a472';
+  ctx.strokeStyle = '#b09060';
+  ctx.lineWidth = 0.5;
+  ctx.fill();
+  ctx.stroke();
+}
+
+// ══════════════════════════════════════════════════════════
+//  ISSR GLOW ZONE
+// ══════════════════════════════════════════════════════════
+function drawGlowZone(ctx, cx, cy, r, intensity, colorRGB, phase) {
+  const pulse = 1 + Math.sin(phase) * 0.06;
+
+  for (let i = 4; i >= 1; i--) {
+    const radius = r * pulse * (1 + i * 0.45);
+    const alpha = intensity * 0.07 * (5 - i);
+    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+    grad.addColorStop(0, `rgba(${colorRGB},${alpha})`);
+    grad.addColorStop(1, `rgba(${colorRGB},0)`);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * pulse);
+  core.addColorStop(0, `rgba(${colorRGB},${intensity * 0.38})`);
+  core.addColorStop(0.6, `rgba(${colorRGB},${intensity * 0.22})`);
+  core.addColorStop(1, `rgba(${colorRGB},0)`);
+  ctx.fillStyle = core;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * pulse, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// ══════════════════════════════════════════════════════════
+//  FLIGHT MAP
+// ══════════════════════════════════════════════════════════
+const SAT_URL = 'https://server.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/export?bbox=-12,32,22,62&bboxSR=4326&imageSR=4326&size=1200,900&format=png32&f=image';
+
+function initMap() {
+  mapCanvas = document.getElementById('mapCanvas');
+  const wrap = document.getElementById('mapWrap');
+  mapCanvas.width  = wrap.clientWidth;
+  mapCanvas.height = wrap.clientHeight;
+  wrap.style.backgroundImage = `url('${SAT_URL}')`;
+  wrap.style.backgroundSize  = '100% 100%';
+  mapCtx = mapCanvas.getContext('2d');
+  startMapAnim();
+}
+
+let mapPhase = 0;
+let mapAnimId;
+
+function startMapAnim() {
+  cancelAnimationFrame(mapAnimId);
+  function frame() {
+    mapPhase += 0.025;
+    drawMap(mapPhase);
+    mapAnimId = requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+function drawMap(phase) {
+  if (!mapCanvas || !mapCtx) return;
+  const ctx = mapCtx;
+  const w = mapCanvas.width, h = mapCanvas.height;
+
+  ctx.clearRect(0, 0, w, h);
+  // Satellite image loaded as CSS background of #mapWrap — canvas is transparent overlay
+  // Subtle dark vignette to improve overlay contrast
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.fillRect(0, 0, w, h);
+
+  const f = selFlight;
+
+  // ISSR zones
+  f.zones.forEach(z => {
+    const [zx, zy] = geo(z.lon, z.lat, w, h);
+    drawGlowZone(ctx, zx, zy, z.r, z.i, '0,220,232', phase);
+  });
+
+  const [ox, oy] = geo(f.oLon, f.oLat, w, h);
+  const [dx, dy] = geo(f.dLon, f.dLat, w, h);
+  const cpx = (ox + dx) / 2;
+  const cpy = (oy + dy) / 2 - 28;
+
+  // Suggested path (dark dashed — alternate FL)
+  if (f.sugFL !== f.fl) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = 'rgba(20,20,40,0.85)';
+    ctx.lineWidth = 3;
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = 4;
+    ctx.moveTo(ox, oy);
+    ctx.quadraticCurveTo(cpx, cpy - 16, dx, dy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  // Actual path (solid cyan with strong glow — 2 passes)
+  for (let pass = 0; pass < 2; pass++) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.strokeStyle = pass === 0 ? 'rgba(0,220,232,0.35)' : '#00e8f8';
+    ctx.lineWidth   = pass === 0 ? 10 : 3;
+    ctx.shadowColor = '#00e0e8';
+    ctx.shadowBlur  = pass === 0 ? 18 : 10;
+    ctx.moveTo(ox, oy);
+    ctx.quadraticCurveTo(cpx, cpy, dx, dy);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Airplane icon along path (t = 0.55)
+  const t = 0.55;
+  const px = (1-t)*(1-t)*ox + 2*(1-t)*t*cpx + t*t*dx;
+  const py = (1-t)*(1-t)*oy + 2*(1-t)*t*cpy + t*t*dy;
+  const tx2 = 2*(1-t)*(cpx-ox) + 2*t*(dx-cpx);
+  const ty2 = 2*(1-t)*(cpy-oy) + 2*t*(dy-cpy);
+  const angle = Math.atan2(ty2, tx2);
+  ctx.save();
+  ctx.translate(px, py);
+  ctx.rotate(angle);
+  ctx.fillStyle = '#fff';
+  ctx.shadowColor = '#00c8d8';
+  ctx.shadowBlur = 6;
+  ctx.font = '14px serif';
+  ctx.fillText('✈', -7, 5);
+  ctx.restore();
+
+  // City dots + labels
+  [[ox, oy, f.origin], [dx, dy, f.dest]].forEach(([cx2, cy2, label], idx) => {
+    // Dark navy dot with cyan ring
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx2, cy2, 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#0d1b35';
+    ctx.shadowColor = '#00e0e8';
+    ctx.shadowBlur = 10;
+    ctx.fill();
+    ctx.strokeStyle = '#00e8f8';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.restore();
+    // Label with dark background pill
+    const lx = cx2, ly = idx === 0 ? cy2 + 18 : cy2 - 12;
+    ctx.save();
+    ctx.font = 'bold 11px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    const tw = ctx.measureText(label).width;
+    ctx.fillStyle = 'rgba(13,27,53,0.82)';
+    ctx.beginPath();
+    ctx.roundRect(lx - tw/2 - 5, ly - 10, tw + 10, 14, 4);
+    ctx.fill();
+    ctx.fillStyle = '#e8f8ff';
+    ctx.shadowColor = 'rgba(0,0,0,0.4)';
+    ctx.shadowBlur = 2;
+    ctx.fillText(label, lx, ly);
+    ctx.restore();
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  ISSR FULL MAP
+// ══════════════════════════════════════════════════════════
+let issrPhase = 0;
+let issrAnimId;
+
+function initISSRMap() {
+  issrCanvas = document.getElementById('issrCanvas');
+  if (!issrCanvas) return;
+  const wrap = document.getElementById('issrWrap');
+  issrCanvas.width  = wrap.clientWidth;
+  issrCanvas.height = wrap.clientHeight;
+  wrap.style.backgroundImage = `url('${SAT_URL}')`;
+  wrap.style.backgroundSize  = '100% 100%';
+  issrCtx = issrCanvas.getContext('2d');
+  startISSRAnim();
+}
+
+function startISSRAnim() {
+  cancelAnimationFrame(issrAnimId);
+  function frame() {
+    issrPhase += 0.02;
+    drawISSR(issrPhase);
+    issrAnimId = requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+const ISSR_REGIONS = [
+  {lon:1.2, lat:44.2, r:80, i:0.9,  rgb:'220,60,60'},
+  {lon:-0.5,lat:43.5, r:65, i:0.85, rgb:'220,60,60'},
+  {lon:5.0, lat:47.2, r:58, i:0.72, rgb:'240,160,40'},
+  {lon:8.0, lat:48.5, r:52, i:0.66, rgb:'240,160,40'},
+  {lon:3.5, lat:46.0, r:48, i:0.62, rgb:'240,160,40'},
+];
+
+const CITIES = [
+  {lon:-3.7,lat:40.4,name:'MAD'},{lon:8.7,lat:50.1,name:'FRA'},
+  {lon:2.35,lat:48.85,name:'CDG'},{lon:-0.12,lat:51.5,name:'LHR'},
+  {lon:2.07,lat:41.3,name:'BCN'},{lon:11.6,lat:48.1,name:'MUC'},
+  {lon:4.9,lat:52.4,name:'AMS'},{lon:2.2,lat:41.4,name:'BCN'},
+];
+
+function drawISSR(phase) {
+  if (!issrCanvas || !issrCtx) return;
+  const ctx = issrCtx;
+  const w = issrCanvas.width, h = issrCanvas.height;
+
+  ctx.clearRect(0, 0, w, h);
+  // Satellite image as CSS background of #issrWrap — canvas is transparent overlay
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.fillRect(0, 0, w, h);
+
+  ISSR_REGIONS.forEach(z => {
+    const [zx, zy] = geo(z.lon, z.lat, w, h);
+    drawGlowZone(ctx, zx, zy, z.r, z.i, z.rgb, phase);
+  });
+
+  // All flight paths
+  FLIGHTS.forEach(f => {
+    const [ox, oy] = geo(f.oLon, f.oLat, w, h);
+    const [dx, dy] = geo(f.dLon, f.dLat, w, h);
+    const cpx = (ox+dx)/2, cpy = (oy+dy)/2 - 20;
+    if (f.bigHit) {
+      // Two-pass glow for big-hit routes
+      for (let pass = 0; pass < 2; pass++) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.strokeStyle = pass === 0 ? 'rgba(0,220,232,0.28)' : '#00e8f8';
+        ctx.lineWidth   = pass === 0 ? 8 : 2.5;
+        ctx.shadowColor = '#00e0e8';
+        ctx.shadowBlur  = pass === 0 ? 14 : 7;
+        ctx.moveTo(ox, oy);
+        ctx.quadraticCurveTo(cpx, cpy, dx, dy);
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else {
+      ctx.save();
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(200,230,255,0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.moveTo(ox, oy);
+      ctx.quadraticCurveTo(cpx, cpy, dx, dy);
+      ctx.stroke();
+      ctx.restore();
+    }
+  });
+
+  // City dots
+  const seen = new Set();
+  FLIGHTS.forEach(f => {
+    [[f.oLon,f.oLat,f.origin],[f.dLon,f.dLat,f.dest]].forEach(([lon,lat,label]) => {
+      if (seen.has(label)) return;
+      seen.add(label);
+      const [cx, cy] = geo(lon, lat, w, h);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 5, 0, Math.PI*2);
+      ctx.fillStyle = '#0d1b35';
+      ctx.shadowColor = '#00e0e8';
+      ctx.shadowBlur = 8;
+      ctx.fill();
+      ctx.strokeStyle = '#00e8f8';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+      ctx.save();
+      ctx.font = 'bold 10px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      const tw = ctx.measureText(label).width;
+      ctx.fillStyle = 'rgba(13,27,53,0.8)';
+      ctx.beginPath();
+      ctx.roundRect(cx - tw/2 - 4, cy - 20, tw + 8, 12, 3);
+      ctx.fill();
+      ctx.fillStyle = '#e8f8ff';
+      ctx.fillText(label, cx, cy - 11);
+      ctx.restore();
+    });
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  FLIGHT LIST
+// ══════════════════════════════════════════════════════════
+function renderList() {
+  const list = document.getElementById('flightsList');
+  const items = filterMode === 'bighits' ? FLIGHTS.filter(f => f.bigHit) : FLIGHTS;
+  list.innerHTML = items.map(f => `
+    <div class="flight-item ${f.id === selFlight.id ? 'sel' : ''}" onclick="selectFlight('${f.id}')">
+      <div class="fi-top">
+        <span class="fi-num">${f.id}</span>
+        <span class="fi-fl">FL${f.fl}</span>
+      </div>
+      <div class="fi-bot">
+        <span class="fi-rt">${f.origin}→${f.dest}</span>
+        <span class="badge b-${f.risk.toLowerCase()}">${f.risk}</span>
+      </div>
+    </div>`).join('');
+}
+
+function setFilter(mode) {
+  filterMode = mode;
+  document.getElementById('tabTodos').className   = 'tab tab-all ' + (mode==='todos'  ?'on':'off');
+  document.getElementById('tabBigHits').className = 'tab tab-big ' + (mode==='bighits'?'on':'off');
+  renderList();
+}
+
+function selectFlight(id) {
+  selFlight = FLIGHTS.find(f => f.id === id);
+  renderList();
+  renderDetail(selFlight);
+  const sug = selFlight.sugFL !== selFlight.fl
+    ? `Riesgo de contrail — ${selFlight.id} &nbsp; FL${selFlight.fl} → FL${selFlight.sugFL}`
+    : `Predicción contrail — ${selFlight.id} &nbsp; FL${selFlight.fl}`;
+  document.getElementById('mapTitle').innerHTML = sug;
+}
+
+// ══════════════════════════════════════════════════════════
+//  DETAIL PANEL
+// ══════════════════════════════════════════════════════════
+function renderDetail(f) {
+  document.getElementById('detId').textContent = f.id;
+  document.getElementById('detRt').textContent = `${f.oName} → ${f.dName}`;
+
+  const bd = document.getElementById('detBadges');
+  bd.innerHTML = '';
+  if (f.bigHit)  bd.innerHTML += `<span class="badge b-bighit">BIG HIT</span>`;
+  if (f.issrHigh) bd.innerHTML += `<span class="badge b-issr">ISSR ALTO</span>`;
+  if (!f.bigHit && !f.issrHigh) bd.innerHTML += `<span class="badge b-low">BAJO RIESGO</span>`;
+
+  const rfClass = f.rfLabel === 'Muy alto' || f.rfLabel === 'Alto' ? 'dv-warn' : '';
+  const sugLine = f.sugFL !== f.fl ? `
+    <div class="det-row">
+      <span class="det-lbl">Nivel sugerido</span>
+      <span class="det-val dv-cyan">FL${f.sugFL}</span>
+    </div>` : '';
+
+  document.getElementById('detBody').innerHTML = `
+    <div class="det-row"><span class="det-lbl">Impacto radiativo</span><span class="det-val ${rfClass}">${f.rfLabel}</span></div>
+    <div class="det-row"><span class="det-lbl">Sugerencia</span><span class="det-val">${f.sugFL !== f.fl ? 'FL'+f.fl+' → FL'+f.sugFL : 'Sin cambio'}</span></div>
+    <div class="det-row"><span class="det-lbl">Coste estimado</span><span class="det-val">${f.fuelCost} combustible</span></div>
+    <div class="det-row"><span class="det-lbl">Contrail evitado</span><span class="det-val ${f.avoided?'dv-green':'dv-muted'}">${f.avoided ? '✓ estimado' : '—'}</span></div>
+    <div class="det-row"><span class="det-lbl">Estado MRV</span><span class="det-val ${f.mrvStatus==='Listo para verificar'?'':'dv-muted'}">${f.mrvStatus}</span></div>
+    <div class="det-row"><span class="det-lbl">Nivel actual</span><span class="det-val">FL${f.fl}</span></div>
+    ${sugLine}
+    <div class="det-row"><span class="det-lbl">Origen</span><span class="det-val">${f.oName} (${f.origin})</span></div>
+    <div class="det-row"><span class="det-lbl">Destino</span><span class="det-val">${f.dName} (${f.dest})</span></div>
+  `;
+
+  document.getElementById('detActions').innerHTML = f.sugFL !== f.fl ? `
+    <button class="btn-pri" onclick="applyChange('${f.id}')">Aplicar cambio de nivel</button>
+    <button class="btn-sec" onclick="discardChange('${f.id}')">Descartar propuesta</button>
+  ` : `<button class="btn-sec" style="cursor:default;opacity:.7">Sin cambios propuestos</button>`;
+}
+
+function applyChange(id) {
+  const f = FLIGHTS.find(x => x.id === id);
+  toast(`Cambio FL${f.fl}→FL${f.sugFL} enviado a Eurocontrol para ${id}`, 'green');
+}
+
+function discardChange(id) {
+  toast(`Propuesta descartada para ${id}`, 'red');
+}
+
+// ══════════════════════════════════════════════════════════
+//  MRV TABLE
+// ══════════════════════════════════════════════════════════
+function renderMRV() {
+  const colors = {Aprobado:'#22a866', Pendiente:'#f39c12', Rechazado:'#e74c3c'};
+  document.getElementById('mrvTable').innerHTML = `
+    <thead>
+      <tr>
+        <th>Vuelo</th><th>Fecha</th><th>Ruta</th><th>Cambio propuesto</th>
+        <th>Estado Eurocontrol</th><th>RF evitado</th><th>Δ Fuel</th><th>Verificable</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${MRV_ROWS.map(r => `<tr>
+        <td style="font-weight:700">${r.f}</td>
+        <td style="color:var(--muted)">${r.d}</td>
+        <td>${r.r}</td>
+        <td style="font-weight:600;color:var(--primary)">${r.ch}</td>
+        <td><span class="status-dot"><span class="sdot" style="background:${colors[r.s]}"></span>${r.s}</span></td>
+        <td>${r.rf !== '—' ? r.rf+' W/m²' : '—'}</td>
+        <td>${r.fuel}</td>
+        <td>${r.v ? '<span style="color:#22a866;font-weight:700">✓ Verificable</span>' : '<span style="color:var(--muted)">—</span>'}</td>
+      </tr>`).join('')}
+    </tbody>`;
+}
+
+// ══════════════════════════════════════════════════════════
+//  VIEWS
+// ══════════════════════════════════════════════════════════
+const VIEW_TITLES = {
+  flights:'Operations Console', issr:'Mapa ISSR',
+  mrv:'Informes MRV', settings:'Ajustes'
+};
+
+function showView(v) {
+  currentView = v;
+  ['flights','issr','mrv','settings'].forEach(id => {
+    document.getElementById('view-'+id).classList.toggle('active', id===v);
+    document.getElementById('nav-'+id).classList.toggle('active', id===v);
+  });
+  document.getElementById('headerTitle').textContent = VIEW_TITLES[v];
+
+  if (v === 'issr') {
+    setTimeout(initISSRMap, 60);
+  } else {
+    cancelAnimationFrame(issrAnimId);
+  }
+  if (v === 'flights') {
+    setTimeout(initMap, 60);
+  } else {
+    cancelAnimationFrame(mapAnimId);
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════════════════
+let toastTimer;
+function toast(msg, type = 'green') {
+  const el = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  el.className = 'toast ' + type + ' show';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+// ══════════════════════════════════════════════════════════
+//  NOTIFICATIONS
+// ══════════════════════════════════════════════════════════
+function toggleNotif() {
+  document.getElementById('notifPanel').classList.toggle('show');
+}
+
+function closeNotif() {
+  document.getElementById('notifPanel').classList.remove('show');
+}
+
+document.addEventListener('click', e => {
+  const p = document.getElementById('notifPanel');
+  if (!p.contains(e.target) && !e.target.closest('.bell-btn')) p.classList.remove('show');
+});
+
+// ══════════════════════════════════════════════════════════
+//  RESIZE
+// ══════════════════════════════════════════════════════════
+window.addEventListener('resize', () => {
+  if (currentView === 'flights') initMap();
+  if (currentView === 'issr') initISSRMap();
+});
+</script>
+</body>
+</html>
